@@ -1,0 +1,60 @@
+{
+  "name": "doombots-bengaluru",
+  "productName": "DOOMBOTS.EXE",
+  "version": "1.0.0",
+  "description": "DOOMBOTS.EXE // BENGALURU OPEN WORLD - Offline Desktop Edition",
+  "main": "electron-main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:exe": "electron-builder --win portable"
+  },
+  "keywords": [],
+  "author": "DOOMBOTS Team",
+  "license": "ISC",
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.doombots.bengaluru",
+    "productName": "DOOMBOTS.EXE",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "index.html",
+      "style.css",
+      "electron-main.js",
+      "electron-preload.js",
+      "src/**/*",
+      "node_modules/three/build/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "ai_director.py",
+        "to": "ai_director.py"
+      },
+      {
+        "from": "node_modules/three/examples/jsm",
+        "to": "three-addons"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "signAndEditExecutable": false
+    },
+    "portable": {
+      "artifactName": "DOOMBOTS-Bengaluru-${version}-Portable.${ext}"
+    }
+  }
+}

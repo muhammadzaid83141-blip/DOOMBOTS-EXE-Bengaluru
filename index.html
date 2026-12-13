@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DOOMBOTS.EXE // BENGALURU OPEN WORLD</title>
+  <link rel="icon" href="data:," />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@500;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./style.css?v=20261212g" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./node_modules/three/build/three.module.js",
+        "three/addons/": "./node_modules/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="app">
+    <canvas id="webgl-canvas" tabindex="0"></canvas>
+    <div id="speed-lines" class="speed-lines" aria-hidden="true"></div>
+
+    <!-- OpenVINO AR Vision Scanner Overlay (V Key) -->
+    <div id="vision-overlay" class="vision-overlay hidden">
+      <canvas id="vision-canvas"></canvas>
+      <div id="vision-meta" class="vision-meta">OPENVINO&trade; AR VISION // NPU FP16</div>
+    </div>
+
+    <!-- Left HUD Stack: Mission Card + Walkie-Talkie Emergency Assistant -->
+    <div class="hud-left-stack">
+      <!-- Top-Left Glassmorphic Mission & City Stability Card -->
+      <header class="glass-panel hud-top-left">
+        <div class="title-row">
+          <div>
+            <div class="brand-tag">INTEL GAME FOR GOOD 2026 // PS01: REBUILD INDIA</div>
+            <h1 class="game-title">DOOMBOTS.EXE <span>// BENGALURU</span></h1>
+          </div>
+          <div class="title-actions">
+            <span id="fps-badge" class="fps-badge" title="Live Engine Frame Rate">60 FPS</span>
+            <button
+              id="btn-dashboard-quick"
+              class="dashboard-quick-btn"
+              type="button"
+              title="Open Command Dashboard &amp; Levels (TAB / ESC)"
+            >
+              DASHBOARD [TAB]
+            </button>
+            <button
+              id="btn-gear-quick"
+              class="gear-quick-btn"
+              type="button"
+              title="Settings &amp; Character Customization (ESC)"
+              aria-label="Open Settings"
+            >
+              &#9881;
+            </button>
+            <button
+              id="btn-fullscreen-quick"
+              class="gear-quick-btn"
+              type="button"
+              title="Toggle Fullscreen (F11)"
+              aria-label="Toggle Fullscreen"
+            >
+              &#9974;
+            </button>
+            <button
+              id="btn-exit-quick"
+              class="exit-quick-btn"
+              type="button"
+              title="Exit Game"
+            >
+              EXIT
+            </button>
+          </div>
+        </div>
+
+        <div class="zone-badge">
+          <span class="pulse-dot"></span>
+          <span id="zone-name">CMRIT CAMPUS (AECS LAYOUT)</span>
+        </div>
+
+        <div class="mission-block">
+          <div class="mission-head-row">
+            <span id="level-badge" class="mission-tag">LEVEL 1 · EASY (LOCKED)</span>
+            <span id="mission-timer" class="mission-timer">03:30</span>
+          </div>
+          <div id="mission-title" class="mission-title">#1 · CMRIT AECS Layout Storm-Drain Unclogging</div>
+          <div id="mission-desc" class="mission-desc">
+            Walk to hazard and press [E] to repair
+          </div>
+
+          <div class="stability-row">
+            <span>TASKS: <b id="missions-solved">0 / 2</b></span>
+            <span>CITY STABILITY: <b id="city-stability">25%</b></span>
+          </div>
+          <div class="stability-track">
+            <div id="stability-fill" class="stability-fill" style="width: 25%"></div>
+          </div>
+
+          <div id="squad-roster" class="squad-roster" aria-label="Bengaluru Rescue Squad">
+            <span class="squad-chip recruited" data-member="hero">YOU</span>
+            <span class="squad-chip" data-member="arjun">ARJUN</span>
+            <span class="squad-chip" data-member="kavya">KAVYA</span>
+            <span class="squad-chip" data-member="vikram">VIKRAM</span>
+          </div>
+        </div>
+
+        <div id="landmark-strip" class="landmark-strip" aria-label="Bengaluru Landmarks">
+          <button class="teleport-btn active" data-zone="cmrit" type="button">CMRIT</button>
+          <button class="teleport-btn" data-zone="intel" type="button">Intel ORR</button>
+          <button class="teleport-btn" data-zone="marathahalli" type="button">Marathahalli</button>
+          <button class="teleport-btn" data-zone="police" type="button">Police</button>
+          <button class="teleport-btn" data-zone="hospital" type="button">Hospital</button>
+          <button class="teleport-btn" data-zone="fire" type="button">Fire Stn</button>
+          <button class="teleport-btn" data-zone="silkboard" type="button">Silk Board</button>
+          <button class="teleport-btn" data-zone="ubcity" type="button">UB City</button>
+          <button class="teleport-btn" data-zone="koramangala" type="button">Koramangala</button>
+          <button class="teleport-btn" data-zone="bellandur" type="button">Bellandur</button>
+          <button class="teleport-btn" data-zone="ecity" type="button">E-City</button>
+          <button class="teleport-btn" data-zone="lalbagh" type="button">Lalbagh</button>
+          <button class="teleport-btn" data-zone="cubbon" type="button">Cubbon Park</button>
+          <button class="teleport-btn" data-zone="krmarket" type="button">KR Market</button>
+          <button class="teleport-btn" data-zone="vidhana" type="button">Vidhana</button>
+          <button class="teleport-btn" data-zone="majestic" type="button">Majestic</button>
+          <button class="teleport-btn" data-zone="palace" type="button">Palace</button>
+          <button class="teleport-btn" data-zone="hebbal" type="button">Hebbal</button>
+        </div>
+      </header>
+
+      <!-- Retro-Tactical Walkie-Talkie Dispatch Widget -->
+      <aside id="walkie-widget" class="glass-panel walkie-widget" aria-label="Walkie-Talkie Dispatch">
+        <div class="walkie-antenna"></div>
+        <div class="walkie-top">
+          <div class="walkie-id">
+            <span id="walkie-led" class="walkie-led"></span>
+            <span>DISPATCH PRIYA // CH-04</span>
+          </div>
+          <div id="walkie-bars" class="walkie-bars" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span>
+          </div>
+        </div>
+        <div id="walkie-subtitle" class="walkie-subtitle">
+          Radio standing by on Bengaluru Civic-Tech Emergency Channel 04...
+        </div>
+      </aside>
+    </div>
+
+    <!-- Top-Right INTEL® OPENVINO™ CO-PILOT Visor (strictly bounded <= 340px) -->
+    <aside id="openvino-visor" class="glass-panel hud-openvino" aria-label="Intel OpenVINO Co-Pilot">
+      <div class="ov-header">
+        <span class="ov-title">INTEL&reg; OPENVINO&trade; CO-PILOT</span>
+        <span id="ov-badge" class="ov-badge ov-sim">ON-DEVICE SIM</span>
+      </div>
+
+      <div class="ov-grid">
+        <div class="ov-metric">
+          <small>ACTIVE DEVICE</small>
+          <strong id="ov-device">NPU</strong>
+        </div>
+        <div class="ov-metric">
+          <small>LATENCY</small>
+          <strong id="ov-latency">4.3 ms</strong>
+        </div>
+        <div class="ov-metric">
+          <small>THREAT RISK</small>
+          <strong id="ov-risk">75%</strong>
+        </div>
+      </div>
+
+      <div class="ov-hotspot-box">
+        <div class="ov-hotspot-label">AI RECOMMENDED HOTSPOT</div>
+        <div id="ov-hotspot" class="ov-hotspot-name">Silk Board Junction</div>
+        <div id="ov-rec" class="ov-rec-text">
+          Priority infrastructure anomaly flagged near Silk Board.
+        </div>
+      </div>
+
+      <!-- Real-Time City Impact & Carbon/Commute Saved Telemetry -->
+      <div class="impact-grid" aria-label="City Impact Metrics">
+        <div class="impact-cell">
+          <small>RESCUED</small>
+          <strong id="impact-rescued">0</strong>
+        </div>
+        <div class="impact-cell">
+          <small>HOURS SAVED</small>
+          <strong id="impact-gridlock">0h</strong>
+        </div>
+        <div class="impact-cell">
+          <small>DRAINED (kL)</small>
+          <strong id="impact-flood">0 kL</strong>
+        </div>
+        <div class="impact-cell">
+          <small>RESILIENCE</small>
+          <strong id="impact-grade" class="grade-pill">D</strong>
+        </div>
+      </div>
+
+      <button id="btn-ai-route" class="ov-route-btn" type="button">
+        ROUTE TO AI PRIORITY
+      </button>
+
+      <div class="ov-tactical-row">
+        <button id="btn-green-corridor" class="ov-sub-btn" type="button" title="Toggle Green Corridor Signals (Key: G)">
+          [G] GREEN CORRIDOR
+        </button>
+        <button id="btn-vision-scan" class="ov-sub-btn" type="button" title="Launch OpenVINO Vision Drone (Key: V)">
+          [V] AI VISION
+        </button>
+      </div>
+    </aside>
+
+    <!-- Top-Center Toast Notification -->
+    <div id="mission-toast" class="glass-panel mission-toast hidden"></div>
+
+    <!-- Visible Runtime Error Banner (only appears if a browser/WebGL error occurs) -->
+    <div
+      id="runtime-error-banner"
+      style="display:none;position:fixed;top:52px;left:50%;transform:translateX(-50%);z-index:60;max-width:90vw;padding:8px 14px;background:#3a1016;color:#ffd0d0;border:2px solid #ff5d5d;border-radius:6px;font-family:'JetBrains Mono',monospace;font-size:11px;"
+    ></div>
+
+    <!-- Contextual Action / Vehicle / Repair Prompt -->
+    <div id="interact-prompt" class="glass-panel interact-pill hidden"></div>
+
+    <!-- Bottom-Left GTA Circular Radar Minimap -->
+    <aside id="radar-panel" class="radar-shell" aria-label="Bengaluru Tactical Radar">
+      <div class="radar-ring-wrap">
+        <canvas id="radar-canvas" width="192" height="192"></canvas>
+      </div>
+      <div id="radar-target" class="radar-readout">SILK BOARD · 0m</div>
+      <div id="radar-cue" class="radar-cue">GPS ACTIVE</div>
+    </aside>
+
+    <!-- Bottom-Center Collapsible Controls & Demo Action Bar -->
+    <section id="controls-dock" class="glass-panel controls-dock" aria-label="Controls and Demo Actions">
+      <div class="demo-bar">
+        <button id="btn-time" class="demo-btn" type="button" title="Cycle Time of Day (Key: T)">
+          <span class="keycap">T</span>
+          <span id="time-label">GOLDEN SUNSET</span>
+        </button>
+
+        <button id="btn-rain" class="demo-btn" type="button" title="Toggle Monsoon Rain (Key: R)">
+          <span class="keycap">R</span>
+          <span id="rain-label">CLEAR</span>
+        </button>
+
+        <button id="btn-next-mission" class="demo-btn" type="button" title="Next Mission (Key: N)">
+          <span class="keycap">N</span>
+          <span>NEXT MISSION</span>
+        </button>
+
+        <button id="btn-cam" class="demo-btn" type="button" title="Toggle Camera View (Keys: F5 / C)">
+          <span class="keycap">F5</span>
+          <span id="cam-label">3RD BACK</span>
+        </button>
+
+        <button id="btn-audio" class="demo-btn" type="button" title="Mute/Unmute Web Audio (Key: M)">
+          <span class="keycap">M</span>
+          <span id="audio-label">AUDIO ON</span>
+        </button>
+
+        <button id="btn-settings" class="demo-btn" type="button" title="Command Dashboard, Levels &amp; Settings (TAB / ESC)">
+          <span class="keycap">TAB</span>
+          <span>DASHBOARD</span>
+        </button>
+
+        <button id="btn-controls-toggle" class="collapse-btn" type="button">
+          CONTROLS &#9660;
+        </button>
+      </div>
+
+      <div class="keycap-strip">
+        <span><kbd>WASD</kbd> Move/Drive</span>
+        <span><kbd>E</kbd> Repair</span>
+        <span><kbd>F</kbd> Vehicle</span>
+        <span><kbd>G</kbd> Green Corridor</span>
+        <span><kbd>V</kbd> AI Drone</span>
+        <span><kbd>H</kbd> Horn</span>
+        <span><kbd>F5/C</kbd> View</span>
+      </div>
+    </section>
+
+    <!-- Bottom-Right Vehicle Speedometer / Status Pill -->
+    <aside class="glass-panel speedo-pill" aria-label="Vehicle Speedometer">
+      <div id="speedo-mode" class="speedo-mode">ON FOOT</div>
+      <div class="speedo-main">
+        <strong id="speedo-kmh">0</strong>
+        <span>KM/H</span>
+      </div>
+      <div class="speedo-meta">
+        <span id="speedo-alt">ALT 0.0m</span>
+        <span id="coords-label">X:0 Z:0</span>
+      </div>
+    </aside>
+
+    <!-- Analog On-Screen Virtual Joystick -->
+    <div id="virtual-joystick" class="virtual-joystick" aria-label="Virtual Analog Joystick">
+      <div id="joystick-base" class="joystick-base">
+        <div id="joystick-nub" class="joystick-nub"></div>
+      </div>
+    </div>
+
+    <!-- Full-Screen Translucent Command Dashboard (TAB / ESC) -->
+    <div id="settings-modal" class="settings-backdrop" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <div class="glass-panel settings-dialog dashboard-dialog">
+        <div class="settings-header">
+          <div>
+            <div class="brand-tag">INTEL GAME FOR GOOD 2026 // BENGALURU COMMAND OPS</div>
+            <h2 id="settings-title">COMMAND DASHBOARD (TAB / ESC)</h2>
+          </div>
+
+          <div class="dashboard-tabs" role="tablist">
+            <button id="tab-btn-levels" class="dash-tab-btn active" data-tab="levels" type="button" role="tab" aria-selected="true">
+              LEVELS &amp; CAMPAIGN MAP
+            </button>
+            <button id="tab-btn-settings" class="dash-tab-btn" data-tab="settings" type="button" role="tab" aria-selected="false">
+              CHARACTER &amp; GAME SETTINGS
+            </button>
+          </div>
+
+          <div class="dash-header-actions">
+            <button id="btn-dash-fullscreen" class="dash-fs-btn" type="button" title="Toggle Fullscreen (F11)">
+              FULLSCREEN [F11]
+            </button>
+            <button id="btn-settings-close" class="settings-close-btn" type="button">
+              RESUME GAME [TAB / ESC]
+            </button>
+            <button id="btn-dash-exit" class="dash-exit-btn" type="button" title="Exit Game">
+              EXIT GAME
+            </button>
+          </div>
+        </div>
+
+        <!-- TAB A: LEVELS & CAMPAIGN MAP -->
+        <div id="dash-panel-levels" class="dash-panel">
+          <div id="campaign-result-banner" class="campaign-result-banner hidden"></div>
+
+          <div class="campaign-summary-bar">
+            <div class="campaign-stats-group">
+              <span class="camp-stat">SECTORS UNLOCKED: <b id="camp-unlocked-count">1 / 8</b></span>
+              <span class="camp-stat">CAMPAIGN STARS: <b id="camp-stars-count">&#9733; 0 / 24</b></span>
+              <span class="camp-stat">ACTIVE: <b id="camp-active-label">LEVEL 1 (LOCKED)</b></span>
+            </div>
+            <button id="btn-reset-campaign" class="camp-reset-btn" type="button" title="Reset saved campaign progress">
+              RESET PROGRESS
+            </button>
+          </div>
+
+          <div id="sector-progress-strip" class="sector-progress-strip" aria-label="Bengaluru Sector Progression"></div>
+
+          <div id="levels-grid" class="levels-grid"></div>
+        </div>
+
+        <!-- TAB B: CHARACTER & GAME SETTINGS -->
+        <div id="dash-panel-settings" class="dash-panel hidden">
+          <div class="settings-grid settings-grid-with-preview">
+            <!-- Live 3D Hero Preview Column -->
+            <section class="settings-section hero-preview-section">
+              <h3>LIVE 3D HERO PREVIEW</h3>
+              <div class="hero-preview-wrap">
+                <canvas id="hero-preview-canvas" width="250" height="310"></canvas>
+                <div class="preview-hint">DRAG TO ROTATE 3D HERO</div>
+              </div>
+            </section>
+
+            <!-- Appearance Column -->
+            <section class="settings-section">
+              <h3>HERO APPEARANCE</h3>
+
+              <label class="setting-field">
+                <span>Jacket Style</span>
+                <select id="set-jacket">
+                  <option value="black" selected>Black Leather</option>
+                  <option value="neon">Civic High-Vis Neon</option>
+                  <option value="navy">Navy Tactical</option>
+                  <option value="crimson">Crimson Street</option>
+                </select>
+              </label>
+
+              <label class="setting-field">
+                <span>Hair Style</span>
+                <select id="set-hair">
+                  <option value="quiff" selected>Styled Quiff</option>
+                  <option value="buzz">Tactical Buzz</option>
+                  <option value="long">Swept Back</option>
+                  <option value="bun">Top Knot / Bun</option>
+                </select>
+              </label>
+
+              <label class="setting-field">
+                <span>Facial Hair</span>
+                <select id="set-beard">
+                  <option value="full" selected>Full Beard</option>
+                  <option value="goatee">Goatee</option>
+                  <option value="clean">Clean Shaven</option>
+                </select>
+              </label>
+
+              <div class="setting-field">
+                <span>Skin Tone</span>
+                <div id="set-skin-swatches" class="skin-swatches">
+                  <button type="button" class="skin-swatch" data-skin="0xe2ac87" style="background:#e2ac87" title="Light Warm"></button>
+                  <button type="button" class="skin-swatch active" data-skin="0xc98a63" style="background:#c98a63" title="Medium Warm"></button>
+                  <button type="button" class="skin-swatch" data-skin="0xb0734f" style="background:#b0734f" title="Olive Tan"></button>
+                  <button type="button" class="skin-swatch" data-skin="0x8d5536" style="background:#8d5536" title="Deep Bronze"></button>
+                  <button type="button" class="skin-swatch" data-skin="0x6a3e26" style="background:#6a3e26" title="Dark Espresso"></button>
+                </div>
+              </div>
+
+              <label class="setting-toggle">
+                <span>Wear Tactical Sunglasses</span>
+                <input id="set-sunglasses" type="checkbox" checked />
+              </label>
+            </section>
+
+            <!-- Controls & Gameplay Column -->
+            <section class="settings-section">
+              <h3>CONTROLS &amp; CAMERA</h3>
+
+              <label class="setting-range">
+                <div class="range-head">
+                  <span>Mouse Look Sensitivity</span>
+                  <b id="val-sens">1.0x</b>
+                </div>
+                <input id="set-sens" type="range" min="0.2" max="2.5" step="0.1" value="1.0" />
+              </label>
+
+              <label class="setting-range">
+                <div class="range-head">
+                  <span>Joystick Sensitivity</span>
+                  <b id="val-joy-sens">1.0x</b>
+                </div>
+                <input id="set-joy-sens" type="range" min="0.4" max="2.2" step="0.1" value="1.0" />
+              </label>
+
+              <label class="setting-range">
+                <div class="range-head">
+                  <span>Camera FOV</span>
+                  <b id="val-fov">65&deg;</b>
+                </div>
+                <input id="set-fov" type="range" min="60" max="95" step="1" value="65" />
+              </label>
+
+              <label class="setting-toggle">
+                <span>Invert Y-Axis Look</span>
+                <input id="set-invert-y" type="checkbox" />
+              </label>
+
+              <label class="setting-toggle">
+                <span>Auto-Sprint on Foot</span>
+                <input id="set-autosprint" type="checkbox" />
+              </label>
+
+              <label class="setting-toggle">
+                <span>Show Virtual Joystick</span>
+                <input id="set-joystick" type="checkbox" checked />
+              </label>
+            </section>
+
+            <!-- Graphics & Audio Column -->
+            <section class="settings-section">
+              <h3>GRAPHICS &amp; AUDIO</h3>
+
+              <label class="setting-field">
+                <span>Graphics Preset</span>
+                <select id="set-quality">
+                  <option value="performance" selected>Smooth 60 FPS (Recommended)</option>
+                  <option value="balanced">Balanced (Half-Res Bloom)</option>
+                  <option value="cinematic">Cinematic Post-FX</option>
+                </select>
+              </label>
+
+              <label class="setting-field">
+                <span>Bengaluru Crowd Density</span>
+                <select id="set-density">
+                  <option value="low">Low (90 Citizens)</option>
+                  <option value="medium">Medium (135 Citizens)</option>
+                  <option value="high" selected>High (180 Citizens)</option>
+                </select>
+              </label>
+
+              <label class="setting-range">
+                <div class="range-head">
+                  <span>Cel Outline Ink Thickness</span>
+                  <b id="val-outline">1.0x</b>
+                </div>
+                <input id="set-outline" type="range" min="0.4" max="2.2" step="0.1" value="1.0" />
+              </label>
+
+              <label class="setting-range">
+                <div class="range-head">
+                  <span>Master Audio Volume</span>
+                  <b id="val-volume">72%</b>
+                </div>
+                <input id="set-volume" type="range" min="0" max="100" step="2" value="72" />
+              </label>
+
+              <label class="setting-toggle">
+                <span>Voice &amp; Walkie-Talkie Subtitles</span>
+                <input id="set-subtitles" type="checkbox" checked />
+              </label>
+            </section>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay">
+      <div class="loading-card">
+        <div class="brand-tag">INITIALIZING INTELLIGENT CITY</div>
+        <h2>DOOMBOTS.EXE // BENGALURU</h2>
+        <p id="loading-status">Loading cel-shaded Bengaluru corridors, Silk Board, CMRIT, Intel ORR &amp; OpenVINO Co-Pilot...</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    window.__DOOMBOTS_READY = false;
+    (function () {
+      function showBootError(msg) {
+        var el = document.getElementById('loading-status');
+        if (el && !window.__DOOMBOTS_READY) {
+          el.textContent = msg;
+          el.style.color = '#ff8a8a';
+        }
+      }
+      window.addEventListener('error', function (ev) {
+        if (!window.__DOOMBOTS_READY && ev && ev.message) {
+          showBootError('Load error: ' + ev.message);
+        }
+      });
+      window.addEventListener('unhandledrejection', function (ev) {
+        if (!window.__DOOMBOTS_READY && ev && ev.reason) {
+          showBootError('Module error: ' + (ev.reason.message || ev.reason));
+        }
+      });
+      setTimeout(function () {
+        if (!window.__DOOMBOTS_READY) {
+          showBootError('Still loading 3D engine (check internet/CDN access for Three.js or press Ctrl+Shift+R)...');
+        }
+      }, 10000);
+    })();
+  </script>
+  <script type="module" src="./src/scene.js?v=20261212g"></script>
+</body>
+</html>
